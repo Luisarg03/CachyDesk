@@ -1,0 +1,7 @@
+__pycache__/
+*.bak-*
+*.local
+.env
+.env.*
+env.conf
+.cachydesk-backups/

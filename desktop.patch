@@ -1,0 +1,188 @@
+diff --git a/hypr/config/binds.lua b/hypr/config/binds.lua
+--- a/hypr/config/binds.lua
++++ b/hypr/config/binds.lua
+@@ -18,7 +18,7 @@
+ hl.bind(mainMod .. " + Q",           hl.dsp.window.close())
+ hl.bind(mainMod .. " + ALT + Space", hl.dsp.window.float({ action = "toggle" }))
+ hl.bind(mainMod .. " + D",           hl.dsp.window.fullscreen({ mode = 1 }))
+-hl.bind(mainMod .. " + F",           hl.dsp.window.fullscreen())
++hl.bind(mainMod .. " + SHIFT + F",   hl.dsp.window.fullscreen())
+ hl.bind(mainMod .. " + J",           hl.dsp.layout("togglesplit"))
+ 
+ -- Change focus
+@@ -34,9 +34,10 @@
+ hl.bind(mainMod .. " + SHIFT + Right",                hl.dsp.window.move({ direction = "r" }))
+ hl.bind(mainMod .. " + SHIFT + Left",                 hl.dsp.window.move({ direction = "l" }))
+ hl.bind(mainMod .. " + SHIFT + Down",                 hl.dsp.window.move({ direction = "d" }))
+-hl.bind(mainMod .. " + SHIFT + " .. digitCode(1),     hl.dsp.window.move({ monitor = MONITOR1 }))
+-hl.bind(mainMod .. " + SHIFT + " .. digitCode(2),     hl.dsp.window.move({ monitor = MONITOR2 }))
+-hl.bind(mainMod .. " + SHIFT + " .. digitCode(3),     hl.dsp.window.move({ monitor = MONITOR3 }))
++for i = 1, NUM_WPM do
++    local key = i % 10
++    hl.bind(mainMod .. " + SHIFT + " .. digitCode(key), hl.dsp.window.move({ workspace = i }))
++end
+ hl.bind(mainMod .. " + SHIFT + mouse_up",             hl.dsp.window.move({ monitor   = "-1" }))
+ hl.bind(mainMod .. " + SHIFT + mouse_down",           hl.dsp.window.move({ monitor   = "+1" }))
+ hl.bind(mainMod .. " + CONTROL + SHIFT + Right",      hl.dsp.window.move({ workspace = "m+1" }))
+@@ -80,11 +81,12 @@
+ ------------------
+ 
+ hl.bind(mainMod .. " + Return",     hl.dsp.exec_cmd(launchPrefix .. TERMINAL))
++hl.bind(mainMod .. " + T",          hl.dsp.exec_cmd(launchPrefix .. TERMINAL))
++hl.bind(mainMod .. " + F",          hl.dsp.exec_cmd(launchPrefix .. BROWSER))
+ hl.bind(mainMod .. " + E",          hl.dsp.exec_cmd(launchPrefix .. FILE_MANAGER))
+-hl.bind(mainMod .. " + T",          hl.dsp.exec_cmd(launchPrefix .. EDITOR))
+-hl.bind(mainMod .. " + C",          hl.dsp.exec_cmd(launchPrefix .. CALCULATOR))
++hl.bind(mainMod .. " + C",          hl.dsp.exec_cmd(launchPrefix .. EDITOR))
++hl.bind(mainMod .. " + SHIFT + C",  hl.dsp.exec_cmd(launchPrefix .. CALCULATOR))
+ hl.bind("XF86Calculator",           hl.dsp.exec_cmd(launchPrefix .. CALCULATOR))
+-hl.bind(mainMod .. " + W",          hl.dsp.exec_cmd(launchPrefix .. BROWSER))
+ hl.bind("CONTROL + SHIFT + Escape", hl.dsp.exec_cmd(launchPrefix .. TERMINAL .. " -e btop"))
+ hl.bind(mainMod .. " + Z",          hl.dsp.exec_cmd(noctCall .. "settings-toggle"))
+ hl.bind(mainMod .. " + X",          hl.dsp.exec_cmd(noctCall .. "panel-toggle control-center"))
+@@ -118,12 +120,14 @@
+ -------------------
+ 
+ -- Screen Capture
+-hl.bind(mainMod .. " + P",     hl.dsp.exec_cmd("hyprpicker -a -n"))
++hl.bind(mainMod .. " + P",         hl.dsp.exec_cmd(noctCall .. "screenshot-region"))
++hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("hyprpicker -a -n"))
+ hl.bind("Print",               hl.dsp.exec_cmd(noctCall .. "screenshot-region"))
+ hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd(noctCall .. "screenshot-fullscreen"))
+ 
+ -- Theming and Wallpaper
+ hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(noctCall .. "panel-toggle wallpaper"))
++hl.bind(mainMod .. " + SHIFT + ALT + W", hl.dsp.exec_cmd([["${XDG_CONFIG_HOME:-$HOME/.config}/cachydesk/wallpaper/wallhaven-noctalia.sh" new]]))
+ 
+ -- Clipboard
+ hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(noctCall .. "panel-toggle clipboard"))
+@@ -135,10 +139,15 @@
+ ---- WORKSPACES & MONITORS ----
+ -------------------------------
+ 
+--- Focus on monitors
+-hl.bind(mainMod .. " + " .. digitCode(1), hl.dsp.focus({ monitor = MONITOR1 }))
+-hl.bind(mainMod .. " + " .. digitCode(2), hl.dsp.focus({ monitor = MONITOR2 }))
+-hl.bind(mainMod .. " + " .. digitCode(3), hl.dsp.focus({ monitor = MONITOR3 }))
++-- Focus on workspace number (absolute)
++for i = 1, NUM_WPM do
++    local key = i % 10
++    hl.bind(mainMod .. " + " .. digitCode(key), hl.dsp.focus({ workspace = i }))
++end
++
++-- Juego (steam_app.* / gamescope) vive en el workspace 9
++hl.bind(mainMod .. " + 9",        hl.dsp.focus({ workspace = 9 }))
++hl.bind(mainMod .. " + SHIFT + 9", hl.dsp.window.move({ workspace = 9 }))
+ 
+ -- Focus on workspace number
+ -- Absolute
+diff --git a/hypr/config/monitors.lua b/hypr/config/monitors.lua
+--- a/hypr/config/monitors.lua
++++ b/hypr/config/monitors.lua
+@@ -1,15 +1 @@
+--- Monitor wiki https://wiki.hypr.land/Configuring/Basics/Monitors/
+--- Example: output can be found with hyprctl monitors. Edit variables.lua for the monitor outputs instead of here directly
+--- hl.monitor({
+---     output    = MONITOR1,
+---     mode      = "1920x1080@60",
+---     position  = "0x0",
+---     scale     = "1",
+--- })
+-
+-hl.monitor({
+-    output    = MONITOR1,
+-    mode      = "preferred",
+-    position  = "auto",
+-    scale     = "auto",
+-})
++hl.monitor(require("config.hardware"))
+diff --git a/hypr/config/variables.lua b/hypr/config/variables.lua
+--- a/hypr/config/variables.lua
++++ b/hypr/config/variables.lua
+@@ -3,14 +3,14 @@
+ TERMINAL     = "kitty"
+ FILE_MANAGER = "dolphin"
+ BROWSER      = "firefox"
+-EDITOR       = "gnome-text-editor --new-window"
++EDITOR       = "code"
+ CALCULATOR   = "gnome-calculator"
+ 
+ -- Monitors
+-MONITOR1 = ""
++MONITOR1 = require("config.hardware").output
+ MONITOR2 = ""
+ MONITOR3 = ""
+-PRIMARY_MONITOR = MONITOR1
++PRIMARY_MONITOR = MONITOR1 ~= "" and MONITOR1 or nil
+ 
+ -- Workspaces
+-NUM_WPM = 3 -- Number of workspaces per monitor (Max 10)
++NUM_WPM = 4 -- Number of workspaces per monitor (Max 10)
+diff --git a/hypr/config/windowrules.lua b/hypr/config/windowrules.lua
+--- a/hypr/config/windowrules.lua
++++ b/hypr/config/windowrules.lua
+@@ -14,7 +14,7 @@
+ 
+ -- Gaming
+ local gamingApps = "^(steam_app.*|gamescope)$"
+-local gamingWorkspace = "name:gaming"
++local gamingWorkspace = "9"
+ 
+ hl.window_rule({ match = { content = "game" }, workspace = gamingWorkspace })
+ hl.window_rule({ match = { xdg_tag = "^(.*game.*)$" }, workspace = gamingWorkspace, fullscreen_state = 2, content = "game", sync_fullscreen = true })
+@@ -46,6 +46,7 @@
+ })
+ 
+ -- Apps
++hl.window_rule({ match = { class = "^(swayimg)$" }, float = true })
+ hl.window_rule({ match = { class = "^(.*\\.exe)$", float = true }, monitor = PRIMARY_MONITOR, center = true, fullscreen_state = 0 })
+ hl.window_rule({ match = { class = "^(.*[Ll]auncher.*)$" }, float = true, monitor = PRIMARY_MONITOR })
+ hl.window_rule({ match = { class = "^(vesktop|discord)$" }, monitor = PRIMARY_MONITOR })
+diff --git a/hypr/config/workspaces.lua b/hypr/config/workspaces.lua
+--- a/hypr/config/workspaces.lua
++++ b/hypr/config/workspaces.lua
+@@ -1,12 +1,14 @@
+ -- Workspace rules wiki https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/
+ -- Add your workspace rules here. Increment the workspace number as you go. Do not have duplicate workspaces.
+-hl.workspace_rule({ workspace = "name:gaming", monitor = PRIMARY_MONITOR, default = true })
+-hl.workspace_rule({ workspace = "1", monitor = MONITOR1, default = true, persistent = true })
+-hl.workspace_rule({ workspace = "2", monitor = MONITOR1, default = true, persistent = true })
+-hl.workspace_rule({ workspace = "3", monitor = MONITOR1, default = true, persistent = true })
++-- Juegos (steam_app.* / gamescope) se mueven al workspace 9 por windowrules.lua
++hl.workspace_rule({ workspace = "9", monitor = PRIMARY_MONITOR })
++hl.workspace_rule({ workspace = "1", monitor = PRIMARY_MONITOR, default = true, persistent = true })
++hl.workspace_rule({ workspace = "2", monitor = PRIMARY_MONITOR, default = true, persistent = true })
++hl.workspace_rule({ workspace = "3", monitor = PRIMARY_MONITOR, default = true, persistent = true })
++hl.workspace_rule({ workspace = "4", monitor = PRIMARY_MONITOR, default = true, persistent = true })
+ -- hl.workspace_rule({ workspace = "4", monitor = MONITOR2, default = true, persistent = true })
+ -- hl.workspace_rule({ workspace = "5", monitor = MONITOR2, default = true, persistent = true })
+ -- hl.workspace_rule({ workspace = "6", monitor = MONITOR2, default = true, persistent = true })
+ 
+ -- For other layouts such as scrolling, see example below
+--- hl.workspace_rule({ workspace = "1", monitor = MONITOR1, default = true, persistent = true, layout = "scrolling" })
++-- hl.workspace_rule({ workspace = "1", monitor = PRIMARY_MONITOR, default = true, persistent = true, layout = "scrolling" })
+diff --git a/noctalia/config.toml b/noctalia/config.toml
+--- a/noctalia/config.toml
++++ b/noctalia/config.toml
+@@ -38,10 +38,12 @@
+     session_position = "center"
+ 
+     [shell.screenshot]
++    annotate = true
+     copy_to_clipboard = false
++    directory = "@CAPTURES_DIR@"
+     pipe_command = "swash --stdin --name \"swash-$(date +'%Y-%m-%d_%H:%M:%S').png\""
+-    pipe_to_command = true
+-    save_to_file = false
++    pipe_to_command = false
++    save_to_file = true
+ 
+     [[shell.session.actions]]
+     action = "lock"
+@@ -140,3 +142,6 @@
+ inactive_pill_size = 1.0
+ pill_scale = 0.80
+ show_labels = false
++
++# Control de brillo del monitor externo BenQ EX2710Q por DDC/CI.
++# No hay /sys/class/backlight porque es un monitor de escritorio.
